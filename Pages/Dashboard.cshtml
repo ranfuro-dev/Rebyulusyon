@@ -234,8 +234,8 @@
                        These are plain links, so they work without JavaScript.
                        aria-current tells screen readers which one is chosen now. *@
                     <nav class="seg" aria-label="Choose which days to show">
-                        <a class="seg-link @(Model.ShowPrevious ? "" : "is-active")" href="/Dashboard#weekly" aria-current="@(Model.ShowPrevious ? null : "true")">This week</a>
-                        <a class="seg-link @(Model.ShowPrevious ? "is-active" : "")" href="/Dashboard?week=last#weekly" aria-current="@(Model.ShowPrevious ? "true" : null)">Previous week</a>
+                        <a class="seg-link @(Model.ShowPrevious ? "" : "is-active")" href="/Dashboard" aria-current="@(Model.ShowPrevious ? null : "true")">This week</a>
+                        <a class="seg-link @(Model.ShowPrevious ? "is-active" : "")" href="/Dashboard?week=last" aria-current="@(Model.ShowPrevious ? "true" : null)">Previous week</a>
                     </nav>
                 </div>
 
