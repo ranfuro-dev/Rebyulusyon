@@ -408,7 +408,79 @@ html[data-theme="dark"] .flip-back { color: #fff; background: #1d438b; }
 html[data-theme="dark"] .btn-primary { color: #fff; }
 html[data-theme="dark"] .side-link.is-active { color: #fff; }
 html[data-theme="dark"] .reviewer-tag.tone-red { color: #ffd6d3; }
-html[data-theme="dark"] .reviewer-tag.tone-yellow { color: #463704; }
+html[data-theme="dark"] .reviewer-tag.tone-yellow { color: #fff0b3; }
+
+/* Keep controls and their icons readable when the dark palette is active. */
+html[data-theme="dark"] :is(.btn-primary, .side-link.is-active, .chip.is-active,
+    .chip:hover, .cta) {
+    color: #fff;
+    background-color: #244b91;
+    border-color: #244b91;
+}
+html[data-theme="dark"] :is(.btn-primary, .side-link.is-active, .chip.is-active,
+    .chip:hover, .cta) :is(.icon, svg) { color: currentColor; }
+html[data-theme="dark"] :is(.btn-primary, .side-link.is-active, .chip.is-active,
+    .chip:hover):hover {
+    color: #fff;
+    background-color: #2d5aa5;
+    border-color: #2d5aa5;
+}
+html[data-theme="dark"] :is(.btn-outline, .btn-white, .btn-ghost, .step-btn,
+    .toggle-password, .settings-password-toggle, .mobile-menu-toggle, .menu-btn) {
+    color: var(--ink);
+    background-color: var(--surface);
+    border-color: var(--line);
+}
+html[data-theme="dark"] :is(.btn-outline, .btn-white, .btn-ghost, .step-btn,
+    .toggle-password, .settings-password-toggle, .mobile-menu-toggle, .menu-btn):hover {
+    color: #fff;
+    background-color: #263a59;
+    border-color: #7895c7;
+}
+html[data-theme="dark"] :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid #f2d36f;
+    outline-offset: 3px;
+}
+html[data-theme="dark"] :is(.icon, .reviewer-meta .icon, .details-by .icon,
+    .subject-icon, .icon-chip, .settings-password-toggle .icon) { color: var(--blue); }
+html[data-theme="dark"] :is(.tone-red, .subject-icon.tone-red, .icon-chip.tone-red) {
+    color: #ffaaa5;
+}
+html[data-theme="dark"] :is(.tone-yellow, .subject-icon.tone-yellow,
+    .icon-chip.tone-yellow, .dash-tag.tone-yellow) { color: #fff0b3; }
+html[data-theme="dark"] :is(.dash-notice, .settings-notice) {
+    color: #fff0b3;
+    background-color: #433b27;
+    border-color: #a98b38;
+}
+html[data-theme="dark"] :is(.form-alert-success, .alert-success) {
+    color: #b8f0c5;
+    background-color: #173b2a;
+    border-color: #34764c;
+}
+html[data-theme="dark"] :is(.form-alert-danger, .alert-danger, .field-error) {
+    color: #ffc2bd;
+}
+html[data-theme="dark"] :is(.form-alert-danger, .alert-danger) {
+    background-color: #44252d;
+    border-color: #8b4149;
+}
+html[data-theme="dark"] :is(.form-alert-info, .alert-info) {
+    color: #c6d8ff;
+    background-color: #1d3151;
+    border-color: #3e5f94;
+}
+html[data-theme="dark"] :is(.btn-primary, .btn-outline, .btn-white, .btn-ghost,
+    .side-link, .chip, .step-btn, .toggle-password, .settings-password-toggle,
+    .mobile-menu-toggle, .menu-btn):disabled,
+html[data-theme="dark"] :is(.btn-primary, .btn-outline, .btn-white, .btn-ghost,
+    .side-link, .chip, .step-btn, .toggle-password, .settings-password-toggle,
+    .mobile-menu-toggle, .menu-btn)[aria-disabled="true"] {
+    color: #a8b3c6;
+    background-color: #263143;
+    border-color: #46536a;
+    opacity: 1;
+}
 
 /* Responsive rules preserve the reading order and keep actions easy to tap. */
 @media (max-width: 960px) {
