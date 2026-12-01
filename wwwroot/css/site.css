@@ -9,8 +9,8 @@
    5) Small parts (badges, text colors)   12) Footer
    6) Hero (the big top part of Home)     13) About page
    7) Hero on smaller screens
-   The colors come from the Philippine flag (blue, red, yellow).
-   The fonts are Fredoka (headings) and Nunito (normal text).
+   The Student Press design uses flag colors as print accents:
+   blue, red, and yellow. The fonts are Source Serif 4 and DM Sans.
    ========================================================== */
 
 
@@ -19,23 +19,23 @@
    You write the value once here, then use it everywhere with var(--name).
    Example: if you change --blue here, every blue part of the website changes. */
 :root {
-    /* --- Colors from the Philippine flag --- */
-    --blue: #0038a8; /* the main blue: buttons, the open menu link, the logo square */
-    --blue-dark: #002a80; /* a darker blue shown when you point at a blue button */
-    --blue-soft: #e6edfb; /* a very light blue for small circles and backgrounds */
-    --red: #ce1126; /* the main red: highlights and the step number circles */
-    --red-soft: #fdebed; /* a very light red for backgrounds */
-    --yellow: #fcd116; /* the sun yellow: badges and the small color bars */
-    --yellow-soft: #fff5c2; /* a very light yellow for badges and backgrounds */
-    /* --- Colors for text and backgrounds --- */
-    --ink: #0b1b3f; /* a very dark blue used for normal text (softer than black) */
-    --muted: #4b5a78; /* a gray-blue used for less important text */
-    --bg: #f0f4ff; /* the very light blue color behind the whole page */
-    --line: #dfe5f3; /* a light gray-blue used for thin lines */
+    /* --- Student Press colors: blue, red, yellow, and warm paper --- */
+    --blue: #173f8a; /* the main ink blue for actions and important links */
+    --blue-dark: #102f6d; /* a deeper blue for hover states */
+    --blue-soft: #e7edf8; /* a quiet blue for small subject labels */
+    --red: #b8323b; /* the print red for highlights and selected states */
+    --red-soft: #f8e8e5; /* a soft red for light backgrounds */
+    --yellow: #f2c94c; /* paper yellow for a small secondary accent */
+    --yellow-soft: #fff3c8; /* a light yellow for labels and callouts */
+    /* --- Ink, paper, and rules --- */
+    --ink: #17213b; /* dark ink for body text and headings */
+    --muted: #505b70; /* secondary copy that remains easy to read */
+    --bg: #fbf7ed; /* warm paper behind the page */
+    --line: #d9d2c3; /* a warm rule between sections */
     /* --- Fonts ---
        The browser uses the first font it can find, and if not, the next one */
-    --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; /* the font for normal text */
-    --font-head: "Fredoka", "Nunito", system-ui, sans-serif; /* the font for headings and the logo */
+    --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; /* the font for controls and normal text */
+    --font-head: "Source Serif 4", Georgia, "Times New Roman", serif; /* the editorial font for headings */
 }
 
 
@@ -99,20 +99,6 @@ a {
     background: #fff;
     border-bottom: 1px solid var(--line); /* a thin line under the bar */
 }
-
-    /* OPTIONAL: This is for the thin blue, yellow, and red stripe at the very top of the page.
-       It is drawn by CSS, so it needs no HTML.
-       Delete this whole rule if you do not want the stripe. */
-    .site-header::before {
-        content: ""; /* needed, or the stripe will not show */
-        position: absolute; /* places the stripe by exact position inside the bar */
-        top: 0; /* at the very top edge */
-        left: 0;
-        right: 0; /* from the left edge to the right edge */
-        height: 4px; /* how thick the stripe is */
-        /* The stripe is 3 colors, each one third of the width: blue, then yellow, then red */
-        background: linear-gradient(90deg, var(--blue) 0 33.33%, var(--yellow) 33.33% 66.66%, var(--red) 66.66% 100%);
-    }
 
 /* This is for the row inside the top bar. It holds the logo, the menu, and the buttons. */
 .header-inner {

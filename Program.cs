@@ -50,6 +50,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
 
+// Lets the Contact page call EmailJS without exposing email service credentials in browser code.
+builder.Services.AddHttpClient();
+
 // ----- Accounts (ASP.NET Core Identity) -----
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

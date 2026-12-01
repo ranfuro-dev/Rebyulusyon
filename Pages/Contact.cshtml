@@ -4,7 +4,7 @@
    It has these parts, from top to bottom:
    1) The title "Contact"
    2) Two columns: the info card on the left and the message form on the right
-   Messages are sent to the email address configured in User Secrets.
+   Messages are sent through EmailJS using settings in User Secrets or Render.
    The top bar and the footer are NOT here. They come from _Layout.cshtml.
    ============================================================ *@
 @page
@@ -40,6 +40,7 @@
 <section class="about-hero">
     <div class="container" data-reveal>
         <h1>Contact</h1>
+        <p class="page-sub">Questions, feedback, or an idea for Rebyulusyon? Send us a note.</p>
 
         @* The three short colored lines under the title (blue, red, yellow, like the Philippine flag).
            They are only for decoration, so "aria-hidden" tells screen readers to skip them *@

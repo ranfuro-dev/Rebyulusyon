@@ -1,7 +1,6 @@
 // This line lets us use the Razor Pages features for the Contact page.
 using System.ComponentModel.DataAnnotations;
-using System.Net;
-using System.Net.Mail;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.RateLimiting;
@@ -15,6 +14,7 @@ public class ContactModel : PageModel
 {
     private readonly IConfiguration _configuration;
     private readonly ILogger<ContactModel> _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     // These values are filled from the matching boxes in Contact.cshtml after the form is sent.
     [BindProperty]
@@ -41,10 +41,14 @@ public class ContactModel : PageModel
     public string? ErrorMessage { get; private set; }
 
     // ASP.NET provides the private settings and logger when it creates this page.
-    public ContactModel(IConfiguration configuration, ILogger<ContactModel> logger)
+    public ContactModel(
+        IConfiguration configuration,
+        ILogger<ContactModel> logger,
+        IHttpClientFactory httpClientFactory)
     {
         _configuration = configuration;
         _logger = logger;
+        _httpClientFactory = httpClientFactory;
     }
 
     // "OnGet" runs when someone opens the Contact page.
@@ -69,49 +73,52 @@ public class ContactModel : PageModel
             return Page();
         }
 
-        // Read the mail server settings. The password and addresses are kept in User Secrets.
-        var emailSettings = _configuration.GetSection("Email");
-        var host = emailSettings["SmtpHost"];
-        var username = emailSettings["SmtpUsername"];
-        var password = emailSettings["SmtpPassword"];
-        var fromAddress = emailSettings["FromAddress"];
-        var toAddress = emailSettings["ToAddress"];
-        var portText = emailSettings["SmtpPort"];
+        // Read the EmailJS service, template, and public key from User Secrets or Render variables.
+        var emailJsSettings = _configuration.GetSection("EmailJs");
+        var serviceId = emailJsSettings["ServiceId"];
+        var templateId = emailJsSettings["TemplateId"];
+        var publicKey = emailJsSettings["PublicKey"];
 
-        // Show a safe setup message if any required setting has not been added yet.
-        if (string.IsNullOrWhiteSpace(host)
-            || string.IsNullOrWhiteSpace(username)
-            || string.IsNullOrWhiteSpace(password)
-            || string.IsNullOrWhiteSpace(fromAddress)
-            || string.IsNullOrWhiteSpace(toAddress)
-            || !int.TryParse(portText, out var port))
+        // Show a safe setup message if any EmailJS setting has not been added yet.
+        if (string.IsNullOrWhiteSpace(serviceId)
+            || string.IsNullOrWhiteSpace(templateId)
+            || string.IsNullOrWhiteSpace(publicKey))
         {
-            _logger.LogError("Contact email settings are missing or invalid.");
+            _logger.LogError("EmailJS contact settings are missing or invalid.");
             ErrorMessage = "Email is not configured yet. Please try again later.";
             return Page();
         }
 
         try
         {
-            // Build a plain-text email so visitor-provided text is never treated as HTML.
-            using var mail = new MailMessage
+            // Match these names to the variables in the EmailJS template.
+            var emailRequest = new
             {
-                From = new MailAddress(fromAddress, "Rebyulusyon Contact Form"),
-                Subject = $"Rebyulusyon contact: {Subject.Trim()}",
-                Body = $"Username: {Username.Trim()}\nSubject: {Subject.Trim()}\n\nMessage:\n{Message.Trim()}",
-                IsBodyHtml = false
-            };
-            mail.To.Add(new MailAddress(toAddress));
-
-            // Send the email using the SMTP account configured in User Secrets.
-            using var smtp = new SmtpClient(host, port)
-            {
-                EnableSsl = true,
-                UseDefaultCredentials = false,
-                Credentials = new NetworkCredential(username, password)
+                service_id = serviceId,
+                template_id = templateId,
+                user_id = publicKey,
+                template_params = new
+                {
+                    username = Username.Trim(),
+                    topic = Subject.Trim(),
+                    message = Message.Trim()
+                }
             };
 
-            await smtp.SendMailAsync(mail);
+            // Send through EmailJS while keeping form validation and spam checks on the server.
+            var httpClient = _httpClientFactory.CreateClient();
+            using var response = await httpClient.PostAsJsonAsync(
+                "https://api.emailjs.com/api/v1.0/email/send",
+                emailRequest);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("EmailJS rejected the contact message with HTTP status {StatusCode}.",
+                    (int)response.StatusCode);
+                ErrorMessage = "We could not send your message right now. Please try again later.";
+                return Page();
+            }
+
             SuccessMessage = "Your message was sent. Thank you for contacting us!";
 
             // Clear the form after a successful send so it is ready for another message.
@@ -122,8 +129,8 @@ public class ContactModel : PageModel
         }
         catch (Exception exception)
         {
-            // Keep technical mail-server details in the server log, not on the public page.
-            _logger.LogError(exception, "The Contact form email could not be sent.");
+            // Keep EmailJS technical details in the server log, not on the public page.
+            _logger.LogError(exception, "The Contact form message could not be sent through EmailJS.");
             ErrorMessage = "We could not send your message right now. Please try again later.";
         }
 
