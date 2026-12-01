@@ -20,7 +20,7 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizePage("/Settings");
 });
 
-// Slow automated Contact form submissions without limiting normal page browsing.
+// Limit repeated server submissions to the Contact page.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -49,9 +49,6 @@ builder.Services.AddRateLimiter(options =>
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
-
-// Lets the Contact page call EmailJS without exposing email service credentials in browser code.
-builder.Services.AddHttpClient();
 
 // ----- Accounts (ASP.NET Core Identity) -----
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>

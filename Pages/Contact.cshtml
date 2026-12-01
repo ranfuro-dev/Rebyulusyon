@@ -4,7 +4,7 @@
    It has these parts, from top to bottom:
    1) The title "Contact"
    2) Two columns: the info card on the left and the message form on the right
-   Messages are sent through EmailJS using settings in User Secrets or Render.
+   EmailJS sends the message in the browser using settings from User Secrets or Render.
    The top bar and the footer are NOT here. They come from _Layout.cshtml.
    ============================================================ *@
 @page
@@ -74,20 +74,18 @@
             <h2 class="contact-form-title">Send us a message</h2>
             <p class="contact-form-sub">Have a question or an idea? Write to us below.</p>
 
-            @* Show a success or error notice after the form is submitted. *@
-            @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
-            {
-                <div class="form-alert form-alert-success" role="status">@Model.SuccessMessage</div>
-            }
+            @* Show a message if JavaScript is disabled and the EmailJS browser code cannot run. *@
             @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
             {
                 <div class="form-alert form-alert-error" role="alert">@Model.ErrorMessage</div>
             }
+            <div id="contactClientStatus" class="form-alert" role="status" aria-live="polite" hidden></div>
 
-            @* This is the form. "method=post" sends the information to the C# file (OnPostAsync).
-               ASP.NET adds a hidden security code to the form by itself, to block fake forms.
-               "auth-form" is the name that auth.js looks for to check the form *@
-            <form method="post" class="auth-form">
+            @* The EmailJS browser SDK sends this form. ASP.NET adds a hidden security code automatically. *@
+            <form method="post" class="auth-form" id="contactForm"
+                  data-emailjs-service-id="@Model.EmailJsServiceId"
+                  data-emailjs-template-id="@Model.EmailJsTemplateId"
+                  data-emailjs-public-key="@Model.EmailJsPublicKey">
 
                 @* This hidden field is a honeypot: real visitors leave it empty, so bot-filled forms are ignored. *@
                 <div class="contact-honeypot" aria-hidden="true">
@@ -132,7 +130,7 @@
                 <div class="form-field">
                     <label for="Message">Message</label>
                     <textarea asp-for="Message" id="Message" rows="6" class="form-input"
-                              required maxlength="1000"
+                              required minlength="10" maxlength="1000"
                               data-rule="message" aria-describedby="Message-error"></textarea>
                     <span class="field-error" id="Message-error" aria-live="polite"></span>
                     <span class="field-hint">Up to 1000 characters.</span>
@@ -151,8 +149,9 @@
     </div>
 </section>
 
-@* This loads auth.js (the checks) into the "Scripts" spot at the bottom of _Layout.cshtml.
-   It is the same file the Get Started and Log In pages use. *@
+@* Load EmailJS first, then the shared form checks and the Contact form's send handler. *@
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/@@emailjs/browser@@5/dist/email.min.js"></script>
     <script src="~/js/auth.js" asp-append-version="true"></script>
+    <script src="~/js/contact-email.js" asp-append-version="true"></script>
 }
