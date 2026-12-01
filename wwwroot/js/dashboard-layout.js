@@ -17,6 +17,38 @@
     // If something is missing, we stop here, so the page still works.
     if (!sidebar || !menuBtn || !backdrop) return;
 
+    // ===== KEEP THE DASHBOARD POSITION WHEN CHANGING WEEKS =====
+    // The week links reload the dashboard with a different query string.
+    // Save the current scroll position before leaving, then restore it after the chart updates.
+    const weeklyPanel = document.getElementById("weekly");
+    const weekScrollKey = "dashboard-week-toggle-scroll";
+
+    if (weeklyPanel) {
+        // This also runs when the browser restores a cached dashboard page.
+        window.addEventListener("pageshow", () => {
+            const savedScroll = sessionStorage.getItem(weekScrollKey);
+            if (savedScroll === null) return;
+
+            sessionStorage.removeItem(weekScrollKey);
+
+            // Wait until the new dashboard has rendered before restoring the position.
+            const previousBehavior = document.documentElement.style.scrollBehavior;
+            document.documentElement.style.scrollBehavior = "auto";
+            window.scrollTo(0, Number(savedScroll) || 0);
+
+            // Return the site's normal smooth scrolling after this one instant restore.
+            window.requestAnimationFrame(() => {
+                document.documentElement.style.scrollBehavior = previousBehavior;
+            });
+        });
+
+        weeklyPanel.querySelectorAll(".seg-link").forEach((weekLink) => {
+            weekLink.addEventListener("click", () => {
+                sessionStorage.setItem(weekScrollKey, String(window.scrollY));
+            });
+        });
+    }
+
     // This asks the browser if the screen is a phone size (the same size as in dashboard-layout.css).
     const phoneSize = window.matchMedia("(max-width: 900px)");
 
