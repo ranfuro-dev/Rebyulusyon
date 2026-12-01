@@ -34,7 +34,7 @@ public class ContactModel : PageModel
 
     // Real visitors leave this hidden box empty; basic bots often fill every field they find.
     [BindProperty]
-    public string CompanyWebsite { get; set; } = "";
+    public string? CompanyWebsite { get; set; }
 
     // These messages let the page tell the visitor whether the email was sent.
     public string? SuccessMessage { get; private set; }
