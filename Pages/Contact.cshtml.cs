@@ -113,8 +113,31 @@ public class ContactModel : PageModel
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogError("EmailJS rejected the contact message with HTTP status {StatusCode}.",
-                    (int)response.StatusCode);
+                // Keep EmailJS's rejection reason in the server logs to help diagnose setup issues.
+                // Remove form values and account identifiers first so they are not written to the logs.
+                var responseDetails = await response.Content.ReadAsStringAsync();
+                foreach (var privateValue in new[]
+                {
+                    serviceId, templateId, publicKey,
+                    Username.Trim(), Subject.Trim(), Message.Trim()
+                })
+                {
+                    if (!string.IsNullOrEmpty(privateValue))
+                    {
+                        responseDetails = responseDetails.Replace(
+                            privateValue, "[redacted]", StringComparison.Ordinal);
+                    }
+                }
+
+                if (responseDetails.Length > 400)
+                {
+                    responseDetails = responseDetails[..400];
+                }
+
+                _logger.LogError(
+                    "EmailJS rejected the contact message with HTTP status {StatusCode}. Response: {ResponseDetails}",
+                    (int)response.StatusCode,
+                    responseDetails);
                 ErrorMessage = "We could not send your message right now. Please try again later.";
                 return Page();
             }
