@@ -482,6 +482,49 @@ html[data-theme="dark"] :is(.btn-primary, .btn-outline, .btn-white, .btn-ghost,
     opacity: 1;
 }
 
+/* Dark surfaces replace the translucent white panel used by the home-page facts. */
+html[data-theme="dark"] .stats {
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+html[data-theme="dark"] .stats > div { border-right-color: var(--line); }
+html[data-theme="dark"] .stats > div:last-child { border-right: 0; }
+html[data-theme="dark"] .stats .text-blue { color: #b9ccff; }
+html[data-theme="dark"] .stats .text-red { color: #ffaaa5; }
+html[data-theme="dark"] .stats .text-ink { color: var(--ink); }
+html[data-theme="dark"] .stats dd { color: #c4cee0; }
+
+/* The yellow badge and the three icon tones keep their identity on dark paper. */
+html[data-theme="dark"] .pill-yellow {
+    color: #fff0b3;
+    background: #433b27;
+    border-color: #a98b38;
+}
+html[data-theme="dark"] :is(.feature-card, .about-panel) .icon-chip.tone-blue {
+    color: #b9ccff;
+    background: #293c5c;
+}
+html[data-theme="dark"] :is(.feature-card, .about-panel) .icon-chip.tone-red {
+    color: #ffb9b3;
+    background: #4a303a;
+}
+html[data-theme="dark"] :is(.feature-card, .about-panel) .icon-chip.tone-yellow {
+    color: #fff0b3;
+    background: #4a4028;
+}
+html[data-theme="dark"] .feature-card h3,
+html[data-theme="dark"] .about-panel h2 { color: #f4f0e8; }
+html[data-theme="dark"] .feature-card p,
+html[data-theme="dark"] .about-panel p { color: #c4cee0; }
+html[data-theme="dark"] .ai-list {
+    color: #f4f0e8;
+    background: #263044 !important;
+    border: 1px solid var(--line);
+}
+html[data-theme="dark"] .ai-list .icon { color: #f2d36f; }
+
 /* Responsive rules preserve the reading order and keep actions easy to tap. */
 @media (max-width: 960px) {
     .hero-grid, .routine-grid { grid-template-columns: minmax(0, 1fr); }
